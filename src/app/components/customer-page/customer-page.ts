@@ -88,61 +88,83 @@ export class CustomerComponent implements OnInit {
   }
 
 
-
 exportCustomerPDF(customer: Customer) {
   const doc = new jsPDF('p', 'pt', 'a4');
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 40;
-  let startY = 60;
-  const lineHeight = 35;
+  let startY = 80;
+  const lineHeight = 28;
 
-  // Title
-  doc.setFontSize(20);
-  doc.setFont('helvetica', 'bold');
+  // 🔹 Header Background
+  doc.setFillColor(63, 81, 181);
+  doc.rect(0, 0, pageWidth, 70, 'F');
+  doc.setFontSize(22);
   doc.setTextColor(255, 255, 255);
-  doc.setFillColor(33, 150, 243); 
-  doc.rect(0, 20, pageWidth, 40, 'F');
-  doc.text('Customer Info', pageWidth / 2, 50, { align: 'center' });
-
-  // Info Box
-  doc.setFillColor(245, 245, 245);
-  doc.setDrawColor(200, 200, 200);
-  doc.rect(margin, startY - 10, pageWidth - 2 * margin, 200, 'F');
-
-  // Labels
-  doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(33, 33, 33);
-  const labels = ['ID', 'Name', 'Email', 'Phone','amount', 'Address', 'Created At'];
-  labels.forEach((label, index) => {
-    doc.text(`${label}:`, margin + 10, startY + index * lineHeight);
+  doc.text('Customer Information', pageWidth / 2, 45, { align: 'center' });
+
+  // 🔹 Info Card
+  doc.setFillColor(250, 250, 250);
+  doc.setDrawColor(220, 220, 220);
+  doc.roundedRect(margin, startY - 20, pageWidth - 2 * margin, 350, 10, 10, 'FD');
+
+  // Labels & Data
+  const labels = [
+    { key: 'ID', value: customer.id.toString() },
+    { key: 'Name', value: customer.name },
+    { key: 'Email', value: customer.email },
+    { key: 'Phone', value: customer.phone_number },
+    { key: 'Amount', value: customer.amount.toString() },
+  ];
+
+  let y = startY;
+  labels.forEach((item) => {
+    doc.setFontSize(12);
+    doc.setTextColor(100);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`${item.key}:`, margin + 20, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(50, 50, 50);
+    doc.text(item.value || '', margin + 120, y);
+
+    y += lineHeight;
   });
 
-  // Data
+  // 🔹 Address Section
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(100);
+  doc.text('Address:', margin + 20, y);
+
   doc.setFont('helvetica', 'normal');
-  doc.text(customer.id.toString(), margin + 90, startY);
-  doc.text(customer.name, margin + 90, startY + lineHeight);
-  doc.text(customer.email, margin + 90, startY + lineHeight * 2);
-  doc.text(customer.phone_number, margin + 90, startY + lineHeight * 3);
-  doc.text(customer.amount.toString(),  margin + 90, startY + lineHeight * 3);
+  doc.setTextColor(50, 50, 50);
+  const addressLines = doc.splitTextToSize(customer.address, pageWidth - margin * 2 - 100);
+  doc.text(addressLines, margin + 120, y);
 
+  y += lineHeight + (addressLines.length - 1) * 14;
 
-  // Address with wrap
-  const addressLines = doc.splitTextToSize(customer.address, pageWidth - margin * 2 - 90);
-  doc.text(addressLines, margin + 90, startY + lineHeight * 4);
+  // 🔹 Created At
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(100);
+  doc.text('Created At:', margin + 20, y);
 
-  doc.text(customer.created_at || '', margin + 90, startY + lineHeight * 4 + addressLines.length * lineHeight);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(50, 50, 50);
+  doc.text(customer.created_at || '', margin + 120, y);
 
-  // Optional: line separator at bottom
-  const bottomY = startY + lineHeight * 4 + addressLines.length * lineHeight + 20;
+  // 🔹 Bottom Separator
+  const bottomY = y + 40;
   doc.setDrawColor(200, 200, 200);
-  doc.setLineWidth(0.5);
   doc.line(margin, bottomY, pageWidth - margin, bottomY);
+
+  // 🔹 Footer
+  doc.setFontSize(10);
+  doc.setTextColor(150);
+ 
 
   // Save PDF
   doc.save(`customer_${customer.id}.pdf`);
 }
-
 
 
 
